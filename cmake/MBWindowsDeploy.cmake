@@ -7,7 +7,7 @@
 #
 #      bin/                    MB-System programs, mbstudio.exe, gmt.exe and
 #                              every DLL they need (dependency closure)
-#      bin/platforms, ...      Qt plugins          bin/qml/  Qt Quick modules
+#      bin/platforms, ...      Qt plugins
 #      bin/gmt_plugins/        MB-System GMT supplement (mbsystem.dll)
 #      lib/mbstudio/plugins/   MB-Studio plugins
 #      share/{mbsystem,gmt,proj,gdal}  run-time data
@@ -17,7 +17,6 @@
 #      MB_DEPLOY_DATA_PREFIX   dependency prefix holding share/gmt, share/proj ...
 #      MB_DEPLOY_GMT_EXE       the gmt driver program (optional)
 #      MB_DEPLOY_QT_PLUGINS    Qt plugin directory (optional)
-#      MB_DEPLOY_QT_QML        Qt QML module directory (optional)
 #      MB_DEPLOY_OBJDUMP       objdump used to read DLL imports (MinGW)
 #------------------------------------------------------------------------------
 
@@ -52,11 +51,11 @@ if(MB_DEPLOY_GMT_EXE AND EXISTS "${MB_DEPLOY_GMT_EXE}")
   message(STATUS "  gmt driver: ${MB_DEPLOY_GMT_EXE}")
 endif()
 
-# Qt: platform/image plugins next to the executables, QML modules in bin/qml.
+# Qt: platform, style and image plugins next to the executables.
 # A relocatable Qt resolves its paths relative to the Qt6Core.dll it was
-# built with (<prefix>/bin -> <prefix>/Qt6/qml), which does not match this
-# layout, so a qt.conf next to the programs states it explicitly.
-file(WRITE "${_bin}/qt.conf" "[Paths]\nPrefix = .\nPlugins = .\nQmlImports = qml\n")
+# built with (<prefix>/bin -> <prefix>/Qt6/plugins), which does not match
+# this layout, so a qt.conf next to the programs states it explicitly.
+file(WRITE "${_bin}/qt.conf" "[Paths]\nPrefix = .\nPlugins = .\n")
 if(MB_DEPLOY_QT_PLUGINS AND EXISTS "${MB_DEPLOY_QT_PLUGINS}")
   foreach(_kind platforms imageformats styles iconengines tls)
     if(EXISTS "${MB_DEPLOY_QT_PLUGINS}/${_kind}")
@@ -66,18 +65,6 @@ if(MB_DEPLOY_QT_PLUGINS AND EXISTS "${MB_DEPLOY_QT_PLUGINS}")
     endif()
   endforeach()
   message(STATUS "  Qt plugins: ${MB_DEPLOY_QT_PLUGINS}")
-endif()
-if(MB_DEPLOY_QT_QML AND EXISTS "${MB_DEPLOY_QT_QML}")
-  foreach(_module QML QtCore QtQml QtQuick Qt/labs/folderlistmodel Qt/labs/settings)
-    if(EXISTS "${MB_DEPLOY_QT_QML}/${_module}")
-      file(COPY "${MB_DEPLOY_QT_QML}/${_module}/" DESTINATION "${_bin}/qml/${_module}"
-           PATTERN "*.qmltypes" EXCLUDE PATTERN "*d.dll" EXCLUDE)
-    endif()
-  endforeach()
-  # modules that are not needed by MB-Studio
-  file(REMOVE_RECURSE "${_bin}/qml/QtQuick/VirtualKeyboard" "${_bin}/qml/QtQuick/Scene2D"
-                      "${_bin}/qml/QtQuick/Scene3D" "${_bin}/qml/QtQuick/Controls/designer")
-  message(STATUS "  QML modules: ${MB_DEPLOY_QT_QML}")
 endif()
 
 # Dependency closure of every installed program and library.

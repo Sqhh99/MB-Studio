@@ -40,8 +40,8 @@ bool ContributionRegistry::validate(const std::vector<WorkspaceContribution> &wo
                                     const std::vector<PanelContribution> &panels, std::string *error) const {
   std::set<std::string> seen;
   for (const auto &w : workspaces) {
-    if (w.id.empty() || w.title.empty() || w.qmlUrl.empty())
-      return fail(error, "workspace '" + w.id + "' needs an id, a title and a component");
+    if (w.id.empty() || w.title.empty() || w.view.empty())
+      return fail(error, "workspace '" + w.id + "' needs an id, a title and a view");
     if (containsId(workspaces_, w.id) || !seen.insert("w:" + w.id).second)
       return fail(error, "workspace '" + w.id + "' is already registered");
   }
@@ -52,8 +52,8 @@ bool ContributionRegistry::validate(const std::vector<WorkspaceContribution> &wo
       return fail(error, "action '" + a.id + "' is already registered");
   }
   for (const auto &p : panels) {
-    if (p.id.empty() || p.title.empty() || p.qmlUrl.empty())
-      return fail(error, "panel '" + p.id + "' needs an id, a title and a component");
+    if (p.id.empty() || p.title.empty() || p.view.empty())
+      return fail(error, "panel '" + p.id + "' needs an id, a title and a view");
     if (p.placement != "left" && p.placement != "right" && p.placement != "bottom")
       return fail(error, "panel '" + p.id + "' has an unknown placement '" + p.placement + "'");
     if (containsId(panels_, p.id) || !seen.insert("p:" + p.id).second)

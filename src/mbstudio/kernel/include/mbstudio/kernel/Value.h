@@ -1,6 +1,6 @@
 // MB-Studio kernel - dynamically typed values exchanged on the event bus and
 // through commands. Keeping the payload types this simple lets any front end
-// (QML, a command line, a test) talk to any plugin without sharing headers.
+// (a user interface, a command line, a test) talk to any plugin without sharing headers.
 #pragma once
 
 #include <cstdint>

@@ -81,6 +81,12 @@ chinesesimplified.ProgramHelp=MB-System 程序帮助
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 Name: "addtopath"; Description: "{cm:AddToPath}"; GroupDescription: "{cm:AdditionalIcons}"
 
+[InstallDelete]
+; Versions up to 0.3.1 had a QML user interface: its plugin must not be loaded
+; beside the new one, and its Qt Quick modules are not needed any more.
+Type: files; Name: "{app}\lib\mbstudio\plugins\*qmlui*.dll"
+Type: filesandordirs; Name: "{app}\bin\qml"
+
 [Files]
 ; The application tree: programs and DLLs (bin), plugins (lib\mbstudio),
 ; run-time data (share). Headers and import libraries are not needed.

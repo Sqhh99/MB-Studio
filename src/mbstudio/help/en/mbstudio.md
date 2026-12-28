@@ -13,11 +13,11 @@
 
 ## Description
 
-Without options `mbstudio` opens the main window. Swath data files, datalists and GMT grids given on the command line, or dropped on the window, are opened in the Inspect or Grids page. The Programs page lists the MB-System programs installed in the `bin` folder; select one to read its help page, fill in the arguments and the working directory, and run it. The output appears in the Output tab and the exit code is shown when the program ends.
+Without options `mbstudio` opens the main window. Swath data files, datalists and GMT grids given on the command line, or dropped on the window, are opened in tabs of their own. The Programs page lists the MB-System programs installed in the `bin` folder; select one to read its help page, fill in the arguments and the working directory, and run it. The output appears in the Output tab and the exit code is shown when the program ends.
 
-MB-Studio is built as a small kernel with plugins: the `mbsystem` plugin provides the MB-System services (formats, swath files, grids, programs and help pages) and the `qmlui` plugin provides the user interface. Every function of the services is also available as a command, so it can be used from scripts with `--command`, without the user interface.
+MB-Studio is built as a small kernel with plugins: the `mbsystem` plugin provides the MB-System services (formats, swath files, grids, programs and help pages) and the `qtui` plugin provides the user interface. Every function of the services is also available as a command, so it can be used from scripts with `--command`, without the user interface.
 
-The language of the user interface follows the Windows display language; choose another one with the language button in the side bar (English, 日本語, 简体中文). The choice is remembered. The help pages of the programs are shown in the same language.
+The language of the user interface follows the Windows display language; choose another one in the settings menu at the right end of the header (English, 日本語, 简体中文). The choice is remembered. The help pages of the programs are shown in the same language.
 
 ## Common options
 

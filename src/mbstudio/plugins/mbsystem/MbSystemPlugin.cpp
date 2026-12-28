@@ -2,7 +2,7 @@
 //
 // Adapts MB-System to the MB-Studio kernel: it provides the format, swath,
 // grid, rendering and tool services and exposes them as commands, so every
-// function is available to any front end - the QML user interface, the
+// function is available to any front end - the Qt user interface, the
 // mbstudio command line (--command) and the test suite alike.
 #include <sstream>
 

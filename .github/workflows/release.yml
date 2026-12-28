@@ -92,7 +92,7 @@ jobs:
             echo "### Contents"
             echo
             echo "- MB-System $(grep -m1 'define MB_VERSION ' src/mbio/mb_define.h | cut -d'"' -f2) command line programs (in \`bin\`)"
-            echo "- MB-Studio desktop application (Qt 6 / QML)"
+            echo "- MB-Studio desktop application (Qt 6)"
             echo "- GMT, GDAL, PROJ, netCDF and the Qt run time"
             echo
             echo "SHA-256 checksums are in \`SHA256SUMS.txt\`."

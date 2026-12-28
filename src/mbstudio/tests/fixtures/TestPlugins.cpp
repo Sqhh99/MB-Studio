@@ -30,7 +30,7 @@ class FixturePlugin : public mbstudio::IPlugin {
     mbstudio::WorkspaceContribution workspace;
     workspace.id = "fixture.workspace";
     workspace.title = "Fixture";
-    workspace.qmlUrl = "qrc:/fixture/FixtureWorkspace.qml";
+    workspace.view = "fixture";
     workspace.owner = "fixture";
     mbstudio::ActionContribution action;
     action.id = "fixture.greet";

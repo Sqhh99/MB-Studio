@@ -14,9 +14,9 @@ graphical user interface, is a plugin.
    --command ...)             │ services,        │ IFrontend,
                               │ commands, events │ uses services
               ┌───────────────┴───────┐   ┌──────┴────────────────────┐
-              │ plugin: mbsystem      │   │ plugin: qmlui             │
+              │ plugin: mbsystem      │   │ plugin: qtui              │
               │  formats, swath,      │   │  view models (C++)        │
-              │  grids, rendering,    │   │  QML presentation         │
+              │  grids, rendering,    │   │  Qt Widgets (C++ only)    │
               │  MB-System programs   │   │                           │
               │  (MBIO, netCDF, CLI)  │   │                           │
               └───────────────────────┘   └───────────────────────────┘
@@ -36,9 +36,11 @@ graphical user interface, is a plugin.
 - **Commands** expose plugin functionality by name with simple key/value
   arguments and results, for scripts, tests and alternative front ends.
 - **Contributions** (`kernel/Contributions.h`) declare what a plugin adds to
-  the workbench: workspaces (document views with a QML component), menu
-  actions bound to commands, and dock panels. The front end builds its menus
-  and tabs from them, so a plugin adds a view without editing `Main.qml`.
+  the workbench: workspaces (document views, named by the front end's views),
+  menu actions bound to commands, and dock panels. The front end builds its
+  menus, command palette and tabs from them, so a plugin adds a view without
+  any change to the user interface: it provides an `IWidgetView`
+  (`api/WidgetView.h`) as the service `mbstudio.view.<view>`.
 - **Events** (`log.*`, `job.*`, `plugin.*`) are published synchronously; the
   user interface marshals them to its own thread.
 - **Platform layer** (`include/mbstudio/platform`): UTF-8 paths (UTF-16 at
@@ -78,22 +80,36 @@ graphical user interface, is a plugin.
   and which products are outdated. Commands: `project.create`,
   `project.open`, `project.add`, `project.grid`, `project.figure`,
   `project.retry`, `project.info`.
-- **qmlui** provides the `IFrontend` service. It is layered:
-  - `viewmodels/` – C++ adapters between the kernel services and QML
-    (`AppController`, `ProjectViewModel`, `ProcessingViewModel` with the
-    declarative parameter schemas of the processing panels, `JobListModel`,
-    `WorkspaceModel` with one document object per tab and the split view,
-    `MapView`, the document models `GridViewModel` (+ image provider),
-    `TerrainViewModel`, `SwathViewModel` and `SoundingEditorModel` with
-    their views `TerrainView`, `PointCloudView` and `PingView` drawn by the
-    software renderer `SceneRenderer`, `WindowChrome` (the title bar drawn by
-    MB-Studio and native hit testing on Windows), `ToolsViewModel`,
-    `FormatListModel`, `LogModel`, `TrackPlot`). Long running work runs on
+- **qtui** provides the `IFrontend` service: a Qt Widgets user interface
+  written in C++ only (no QML, no `.ui` files). It is layered:
+  - `viewmodels/` – adapters between the kernel services and the interface.
+    They hold all state and know no widgets: `AppController`,
+    `ProjectViewModel`, `ProcessingViewModel` with the declarative parameter
+    schemas of the processing forms, `JobListModel`, `WorkspaceModel` with
+    one document object per tab and the split view, the document models
+    `GridViewModel`, `TerrainViewModel`, `SwathViewModel` and
+    `SoundingEditorModel` with the software renderer `SceneRenderer`,
+    `ToolsViewModel`, `FormatListModel`, `LogModel`. Long running work runs on
     worker threads.
-  - `qml/` – presentation only: the workbench shell (`Main.qml`), the title
-    bar, tool options bar, document area and status bar, dock panels and the
-    context-sensitive property pages (`panels/`), workspaces
-    (`workspaces/`), pages, components, theme and icons.
+  - `widgets/` – presentation:
+    - `Theme` has the colour, type and size tokens of the dark and the light
+      theme, the style sheet made from them and the icons; `Controls` and
+      `ListView` are the controls everything else is made of. New views use
+      these rather than plain Qt widgets or colours of their own.
+    - `MainWindow` puts together the header, `Sidebar` (views, workflow,
+      survey lines, products), `DocumentArea` (tabs and split view),
+      `Inspector` (properties and processing forms), `Dock` (jobs, log and
+      status bar), `CommandPalette` and `Dialogs`.
+    - `CanvasPages` (map, grid, 3D terrain, sounding editor, figure) and
+      `InfoPages` (start, line inspector, history, programs, formats,
+      plugins) are the document views; `MapView`, `TerrainView`,
+      `EditorViews` and `TrackPlot` draw the data. `WindowChrome` is the
+      optional title bar drawn by MB-Studio with native hit testing on
+      Windows.
+  - `icons/` – the [Lucide](https://lucide.dev) icons that are used (ISC
+    license, `icons/LICENSE`), recoloured by the theme. To add one, copy its
+    SVG file, list it in `qtui.qrc` and use it by its name.
+  - `i18n/` – the Japanese and Chinese catalogues of the texts in `tr()`.
 
 ## Command line
 
@@ -145,8 +161,9 @@ Build it with `mbstudio_add_plugin(<target> hello hello.cpp)` (see
   `mbprocess`, outdated products, regeneration) and GMT figures in parallel
   sessions.
 - `mbstudio_host_test` – the `mbstudio` executable in its command line modes.
-- `mbstudio_qmlui_test` – view models with fake and real services (documents
+- `mbstudio_qtui_test` – view models with fake and real services (documents
   and split view, the software renderer, the 3D terrain view, the sounding
   editor saving through the project, the window chrome hit test), and an
-  offscreen smoke test of the complete QML interface that fails on any QML
-  warning and saves screenshots of every workspace and panel.
+  offscreen test that uses the complete window with the mouse and the
+  keyboard, fails on any Qt warning and saves screenshots of every workspace
+  and panel.

@@ -203,7 +203,7 @@ int main(int argc, char **argv) {
     config.toolDirectories.push_back(MBSTUDIO_BUILD_TOOL_DIR);
 #endif
   if (headless || !command.empty())
-    config.disabledPlugins.insert("qmlui");  // no user interface needed
+    config.disabledPlugins.insert("qtui");  // no user interface needed
 
   mbstudio::Kernel kernel(config);
   kernel.start();

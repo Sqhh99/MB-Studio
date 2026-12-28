@@ -1,6 +1,6 @@
 // MB-Studio service interface - user interface front end.
 //
-// A front end plugin (for example the Qt6/QML user interface) provides this
+// A front end plugin (for example the Qt user interface) provides this
 // service. The host executable starts the kernel and then hands control to
 // the front end; with no front end (or --headless) the host runs commands
 // from its command line instead.
