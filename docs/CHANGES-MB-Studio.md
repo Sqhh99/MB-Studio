@@ -3,7 +3,7 @@
 Changes of MB-Studio relative to upstream MB-System. The MB-System change log
 is in `ChangeLog.md`.
 
-## Unreleased
+## 0.4.0
 
 - **New user interface.** The window was designed again and written anew with
   Qt Widgets in C++ (plugin `qtui`); there is no QML and there are no `.ui`
