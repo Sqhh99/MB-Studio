@@ -11,8 +11,9 @@
 #                         commands (no Qt).
 #      plugins/project/   survey projects and the processing chain (Qt Core
 #                         for JSON only, no user interface).
-#      plugins/qmlui/     the Qt6/QML graphical user interface, itself a
-#                         plugin providing the IFrontend service.
+#      plugins/qtui/      the graphical user interface (Qt 6 Widgets, C++
+#                         only), itself a plugin providing the IFrontend
+#                         service.
 #      host/              mbstudio executable: starts the kernel and hands
 #                         control to the front end (or runs headless).
 #
@@ -73,17 +74,16 @@ endif()
 add_subdirectory(kernel)
 add_subdirectory(plugins/mbsystem)
 
-find_package(Qt6 6.4 COMPONENTS Core Gui Qml Quick QuickControls2 Concurrent QUIET)
+find_package(Qt6 6.4 COMPONENTS Core Gui Widgets Svg Concurrent QUIET)
 if(Qt6_FOUND)
   # Qt run-time locations, needed by the Windows deployment step at the top
   # level (find_package results are only visible in this directory scope).
   set(MB_QT_PLUGIN_DIR "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_PLUGINS}" CACHE INTERNAL "Qt plugin directory")
-  set(MB_QT_QML_DIR "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_QML}" CACHE INTERNAL "Qt QML module directory")
   set(MB_QT_BIN_DIR "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_BINS}" CACHE INTERNAL "Qt binary directory")
   add_subdirectory(plugins/project)
-  add_subdirectory(plugins/qmlui)
+  add_subdirectory(plugins/qtui)
 else()
-  message(WARNING "Qt6 (Core Gui Qml Quick QuickControls2 Concurrent) not found: "
+  message(WARNING "Qt6 (Core Gui Widgets Svg Concurrent) not found: "
                   "MB-Studio is built without its project and user interface plugins")
 endif()
 

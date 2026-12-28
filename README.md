@@ -3,7 +3,7 @@
 [![Build](https://github.com/Sqhh99/MB-Studio/actions/workflows/build.yml/badge.svg)](https://github.com/Sqhh99/MB-Studio/actions/workflows/build.yml)
 
 **MB-Studio** brings [MB-System](https://github.com/dwcaress/MB-System), the open source software for the
-processing and display of swath sonar data, to **native Windows** with a modern **Qt 6 / QML desktop
+processing and display of swath sonar data, to **native Windows** with a modern **Qt 6 desktop
 application**. It is a fork of MB-System: all MB-System libraries and command line programs are kept and
 ported, and MB-Studio adds a graphical front end built on top of them.
 
@@ -22,7 +22,8 @@ ported, and MB-Studio adds a graphical front end built on top of them.
   files for `mbprocess`), and compose bathymetric maps, overviews and perspective views with GMT.
 - **Desktop application** — inspect swath files (statistics, navigation, depth profile), view bathymetry grids
   as colour shaded relief with interactive lighting, run every MB-System program with live output, and browse
-  the supported data formats. Dark and light themes, drag and drop, Unicode paths, English, Japanese and
+  the supported data formats. A quiet, keyboard friendly interface
+  (command palette with Ctrl+Shift+P), dark and light themes, drag and drop, Unicode paths, English, Japanese and
   Simplified Chinese.
 - **Microkernel architecture** — a small kernel manages plugins, services, events and commands. MB-System
   support and the user interface are plugins, so all functionality is also available without the GUI
@@ -39,7 +40,8 @@ ported, and MB-Studio adds a graphical front end built on top of them.
 Current version: **0.3.1** (see [VERSION](VERSION)), based on MB-System 5.8.3beta25.
 
 MB-Studio is distributed under the same terms as MB-System (GNU GPL version 3 or later, see *COPYING.md* and
-*GPL.md*). MB-System is Copyright © 1993-2025 by David W. Caress, Dale N. Chayes, Christian dos Santos Ferreira
+*GPL.md*). The icons are from [Lucide](https://lucide.dev) (ISC license, see
+[src/mbstudio/plugins/qtui/icons/LICENSE](src/mbstudio/plugins/qtui/icons/LICENSE)). MB-System is Copyright © 1993-2025 by David W. Caress, Dale N. Chayes, Christian dos Santos Ferreira
 and the MB-System developers; the original MB-System README follows.
 
 ---

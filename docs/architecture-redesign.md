@@ -8,6 +8,9 @@
 > **Status:** implemented in large part by MB-Studio 0.2.0; see *Implementation status*. MB-Studio 0.3.0 continues with
 > the review in [project-review-and-workbench-roadmap.md](project-review-and-workbench-roadmap.md) (its section 10
 > records what 0.3.0 implements).  
+> **User interface since then:** the QML shell and pages this document describes were replaced by Qt Widgets written in
+> C++ only (plugin `qtui`); the kernel, services, view models and contributions are the same. See
+> [src/mbstudio/README.md](../src/mbstudio/README.md).  
 > **Nature:** Design proposal. Unless explicitly noted, new interfaces, directories, and features in this document are **planning targets**. They do not mean the repository already implements them.
 
 ## Implementation status (MB-Studio 0.2.0)

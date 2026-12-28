@@ -21,7 +21,7 @@ steps on every pull request.
 ## Dependencies (vcpkg)
 
 `vcpkg.json` declares NetCDF, HDF5, PROJ, GDAL, FFTW and GMT, plus Qt 6
-(`qtbase`, `qtdeclarative`) for the user interface (`gui` feature, on by
+(`qtbase`, `qtsvg`) for the user interface (`gui` feature, on by
 default). GMT is not in the vcpkg registry; `vcpkg-overlays/ports/gmt` builds
 it from the official 6.7.0 sources. The custom triplet
 `vcpkg-overlays/triplets/x64-mingw-mbstudio.cmake` selects MinGW-w64, shared
@@ -73,15 +73,15 @@ iscc /DAppVersion=0.2.0 /DStageDir=$PWD\stage /DSourceDir=$PWD /DOutputDir=$PWD\
 
 `cmake --install` runs `cmake/MBWindowsDeploy.cmake`, which copies every DLL
 the programs need (resolved with `file(GET_RUNTIME_DEPENDENCIES)`), the GMT,
-PROJ and GDAL data, `gmt.exe`, and the Qt plugins and QML modules, so that the
+PROJ and GDAL data, `gmt.exe`, and the Qt plugins, so that the
 staging directory runs without any `PATH` set-up:
 
 ```
 stage\
   bin\                     MB-System programs, mbstudio.exe, gmt.exe, DLLs
-  bin\platforms, bin\qml\  Qt run time
+  bin\platforms, ...       Qt plugins
   bin\gmt_plugins\         MB-System GMT supplement (mbsystem.dll)
-  lib\mbstudio\plugins\    MB-Studio plugins (mbsystem, qmlui)
+  lib\mbstudio\plugins\    MB-Studio plugins (mbsystem, project, qtui)
   share\mbsystem, share\gmt, share\proj, share\gdal, share\doc
 ```
 
@@ -111,9 +111,9 @@ cmake -S . -B build-win -G Ninja \
 ## Translations and help pages
 
 - User interface texts are translated in the JSON catalogues
-  `src/mbstudio/plugins/qmlui/i18n/<language>.json`. After changing texts in
-  the QML or C++ sources run
-  `python src/mbstudio/plugins/qmlui/i18n/check_translations.py src/mbstudio/plugins/qmlui --update`
+  `src/mbstudio/plugins/qtui/i18n/<language>.json`. After changing texts in
+  the sources run
+  `python src/mbstudio/plugins/qtui/i18n/check_translations.py src/mbstudio/plugins/qtui --update`
   and fill in the new (empty) entries; the test `mbstudio_translations_test`
   fails while a translation is missing.
 - Program help pages are Markdown files in `src/mbstudio/help/<language>/`.

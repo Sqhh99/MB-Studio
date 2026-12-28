@@ -19,7 +19,7 @@
 namespace mbstudio {
 
 // Incremented whenever the kernel interfaces change incompatibly.
-constexpr int kPluginAbiVersion = 3;  // 2: contribution registry, command categories; 3: job resources
+constexpr int kPluginAbiVersion = 4;  // 2: contribution registry, command categories; 3: job resources; 4: views named, not QML files
 
 class Kernel;
 

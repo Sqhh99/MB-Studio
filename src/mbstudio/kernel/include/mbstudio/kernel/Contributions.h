@@ -4,7 +4,7 @@
 // to commands, side panels) instead of editing the front end. The front end
 // reads the registry and decides how to present the contributions. The
 // kernel only stores and validates the declarations; it knows nothing about
-// QML or any other toolkit (the qmlUrl is an opaque string for the front end).
+// Qt or any other toolkit (the view is an opaque string for the front end).
 #pragma once
 
 #include <mutex>
@@ -21,7 +21,7 @@ struct WorkspaceContribution {
   std::string title;
   std::string icon;      // icon name known to the front end ("terrain", "map", ...)
   std::string category;  // grouping in menus ("view", "tools", ...)
-  std::string qmlUrl;    // component the front end instantiates
+  std::string view;      // name of the view the front end shows for it
   std::string owner;     // plugin id
   int order = 100;       // position in menus (ascending)
   bool singleton = true; // at most one open instance
@@ -44,7 +44,7 @@ struct PanelContribution {
   std::string id;
   std::string title;
   std::string placement;
-  std::string qmlUrl;
+  std::string view;
   std::string owner;
   int order = 100;
 };

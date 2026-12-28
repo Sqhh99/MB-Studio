@@ -169,7 +169,7 @@ jobs:
           $plugins = & "$bin\mbstudio.exe" --list-plugins | Out-String
           Write-Host $plugins
           if ($plugins -notmatch 'mbsystem\s+active') { throw "mbsystem plugin not active" }
-          if ($plugins -notmatch 'qmlui\s+active') { throw "qmlui plugin not active" }
+          if ($plugins -notmatch 'qtui\s+active') { throw "qtui plugin not active" }
           if ($plugins -notmatch 'project\s+active') { throw "project plugin not active" }
           $info = & "$bin\mbinfo.exe" "-I$data" | Out-String
           if ($info -notmatch 'MBIO Data Format ID:\s+21') { throw "mbinfo failed: $info" }
@@ -294,7 +294,7 @@ jobs:
         run: |
           # Qt run-time layout (helps diagnosing plugin loading failures)
           Get-ChildItem build\vcpkg_installed\${{ env.VCPKG_TRIPLET }} -Directory -Recurse -Depth 3 -ErrorAction SilentlyContinue |
-            Where-Object { $_.Name -in 'platforms', 'qml', 'plugins' } | ForEach-Object {
+            Where-Object { $_.Name -in 'platforms', 'plugins' } | ForEach-Object {
               Write-Host "== $($_.FullName)"; Get-ChildItem $_.FullName | Select-Object -First 30 | ForEach-Object { Write-Host "   $($_.Name)" } }
           $logs = New-Item -ItemType Directory -Force "${{ github.workspace }}\ci-logs"
           Copy-Item build\vcpkg-manifest-install.log $logs -ErrorAction SilentlyContinue
@@ -306,7 +306,7 @@ jobs:
               Copy-Item $_.FullName "$logs\vcpkg\$port\"
             }
           }
-          Copy-Item build\src\mbstudio\tests\qmlui\screenshots\*.png $logs -ErrorAction SilentlyContinue
+          Copy-Item build\src\mbstudio\tests\qtui\screenshots\*.png $logs -ErrorAction SilentlyContinue
 
       - name: Upload logs on failure
         if: failure()
@@ -329,10 +329,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ninja-build cmake pkg-config \
             libgmt-dev gmt libnetcdf-dev libproj-dev libgdal-dev libfftw3-dev libtirpc-dev \
-            qt6-base-dev qt6-declarative-dev qml6-module-qtquick qml6-module-qtquick-controls \
-            qml6-module-qtquick-layouts qml6-module-qtquick-window qml6-module-qtquick-templates \
-            qml6-module-qtquick-dialogs qml6-module-qtquick-shapes qml6-module-qtqml-workerscript \
-            qml6-module-qtcore ghostscript
+            qt6-base-dev libqt6svg6-dev ghostscript
 
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DbuildGUIs=OFF -DbuildOpenCV=OFF -DbuildTRN=OFF
@@ -355,5 +352,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ui-screenshots-linux
-          path: build/src/mbstudio/tests/qmlui/screenshots/*.png
+          path: build/src/mbstudio/tests/qtui/screenshots/*.png
           if-no-files-found: ignore

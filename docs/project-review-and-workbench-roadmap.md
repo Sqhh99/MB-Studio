@@ -1,6 +1,8 @@
 # MB-Studio Project Review and Workbench Roadmap
 
-Review date: October 14, 2026
+Review date: October 14, 2026 (of version 0.2.0, whose user interface was written in
+QML; it has since been replaced by C++ Qt Widgets, see
+[CHANGES-MB-Studio.md](CHANGES-MB-Studio.md). Links to the QML sources lead to 0.2.0.)
 
 Scope: the current MB-Studio application under `src/mbstudio`, its integration
 with MB-System, and the desktop workflow described by the user.
@@ -110,7 +112,7 @@ creates a new attempt record, assigns outputs deliberately, and preserves the
 relationship to the previous attempt. Keep generic service-level retry available
 for jobs whose owners explicitly support those semantics.
 
-Sources: [JobListModel.cpp, retry entry](../src/mbstudio/plugins/qmlui/viewmodels/JobListModel.cpp#L175),
+Sources: [JobListModel.cpp, retry entry](https://github.com/Sqhh99/MB-Studio/blob/v0.2.0/src/mbstudio/plugins/qmlui/viewmodels/JobListModel.cpp#L175),
 [JobService.cpp, copied specification](../src/mbstudio/plugins/mbsystem/JobService.cpp#L324),
 [ProjectService.cpp, history synchronization](../src/mbstudio/plugins/project/ProjectService.cpp#L1384).
 
@@ -131,8 +133,8 @@ Preprocessed, or Processed. Resolve its path and format through the project
 service. Show the active version in each document and support before/after
 comparison.
 
-Sources: [AppController.cpp, line inspection](../src/mbstudio/plugins/qmlui/viewmodels/AppController.cpp#L321),
-[ProjectViewModel.cpp, original file metadata](../src/mbstudio/plugins/qmlui/viewmodels/ProjectViewModel.cpp#L195).
+Sources: [AppController.cpp, line inspection](https://github.com/Sqhh99/MB-Studio/blob/v0.2.0/src/mbstudio/plugins/qmlui/viewmodels/AppController.cpp#L321),
+[ProjectViewModel.cpp, original file metadata](https://github.com/Sqhh99/MB-Studio/blob/v0.2.0/src/mbstudio/plugins/qmlui/viewmodels/ProjectViewModel.cpp#L195).
 
 ### F4. P1: Projected Grid Generation and Map Display Are Disconnected
 
@@ -151,9 +153,9 @@ define map display transformation. Until projected layers are supported, explain
 the limitation before execution and open the generated grid in a supported
 viewer. Completion feedback must reflect the actual display outcome.
 
-Sources: [ProcessingViewModel.cpp, coordinate options](../src/mbstudio/plugins/qmlui/viewmodels/ProcessingViewModel.cpp#L355),
-[ProjectViewModel.cpp, projected-grid rejection](../src/mbstudio/plugins/qmlui/viewmodels/ProjectViewModel.cpp#L753),
-[AppController.cpp, completion feedback](../src/mbstudio/plugins/qmlui/viewmodels/AppController.cpp#L349).
+Sources: [ProcessingViewModel.cpp, coordinate options](https://github.com/Sqhh99/MB-Studio/blob/v0.2.0/src/mbstudio/plugins/qmlui/viewmodels/ProcessingViewModel.cpp#L355),
+[ProjectViewModel.cpp, projected-grid rejection](https://github.com/Sqhh99/MB-Studio/blob/v0.2.0/src/mbstudio/plugins/qmlui/viewmodels/ProjectViewModel.cpp#L753),
+[AppController.cpp, completion feedback](https://github.com/Sqhh99/MB-Studio/blob/v0.2.0/src/mbstudio/plugins/qmlui/viewmodels/AppController.cpp#L349).
 
 ### F5. Core Product Gap: No Integrated 3D Scene or Sounding Editor
 
@@ -175,7 +177,7 @@ contains legacy viewers and experimental Qt tools, but those are separate build
 paths and are not integrated into this workbench. Audit their dependencies and
 data ownership before reusing components.
 
-Sources: [GridPage.qml, image viewport](../src/mbstudio/plugins/qmlui/qml/pages/GridPage.qml#L56),
+Sources: [GridPage.qml, image viewport](https://github.com/Sqhh99/MB-Studio/blob/v0.2.0/src/mbstudio/plugins/qmlui/qml/pages/GridPage.qml#L56),
 [SwathService.h, available data](../src/mbstudio/kernel/include/mbstudio/api/SwathService.h#L18),
 [CMakeLists.txt, separate GUI build paths](../CMakeLists.txt#L328).
 
@@ -195,10 +197,10 @@ an identity, data reference, data version, owned view model, and saved view stat
 Allow multiple documents and split views. Restore referenced data as well as tab
 labels and ordering.
 
-Sources: [QmlFrontend.cpp, singleton registration](../src/mbstudio/plugins/qmlui/QmlFrontend.cpp#L34),
-[AppController.cpp, shared view models](../src/mbstudio/plugins/qmlui/viewmodels/AppController.cpp#L70),
-[Main.qml, document loaders](../src/mbstudio/plugins/qmlui/qml/Main.qml#L365),
-[WorkspaceModel.cpp, saved tab state](../src/mbstudio/plugins/qmlui/viewmodels/WorkspaceModel.cpp#L165).
+Sources: [QmlFrontend.cpp, singleton registration](https://github.com/Sqhh99/MB-Studio/blob/v0.2.0/src/mbstudio/plugins/qmlui/QmlFrontend.cpp#L34),
+[AppController.cpp, shared view models](https://github.com/Sqhh99/MB-Studio/blob/v0.2.0/src/mbstudio/plugins/qmlui/viewmodels/AppController.cpp#L70),
+[Main.qml, document loaders](https://github.com/Sqhh99/MB-Studio/blob/v0.2.0/src/mbstudio/plugins/qmlui/qml/Main.qml#L365),
+[WorkspaceModel.cpp, saved tab state](https://github.com/Sqhh99/MB-Studio/blob/v0.2.0/src/mbstudio/plugins/qmlui/viewmodels/WorkspaceModel.cpp#L165).
 
 ### F7. P2: Fixed Panels and Duplicate Sidebars Constrain the Main View
 
@@ -216,9 +218,9 @@ cards, and page-level padding further reduce the space available for data.
 context-sensitive panels. Introduce a docking layout and document splits. Use
 compact desktop controls, restrained spacing, and a neutral visual hierarchy.
 
-Sources: [Main.qml, workbench layout](../src/mbstudio/plugins/qmlui/qml/Main.qml#L277),
-[GridPage.qml, internal sidebar](../src/mbstudio/plugins/qmlui/qml/pages/GridPage.qml#L149),
-[Theme.qml, visual tokens](../src/mbstudio/plugins/qmlui/qml/Theme.qml#L8).
+Sources: [Main.qml, workbench layout](https://github.com/Sqhh99/MB-Studio/blob/v0.2.0/src/mbstudio/plugins/qmlui/qml/Main.qml#L277),
+[GridPage.qml, internal sidebar](https://github.com/Sqhh99/MB-Studio/blob/v0.2.0/src/mbstudio/plugins/qmlui/qml/pages/GridPage.qml#L149),
+[Theme.qml, visual tokens](https://github.com/Sqhh99/MB-Studio/blob/v0.2.0/src/mbstudio/plugins/qmlui/qml/Theme.qml#L8).
 
 ### F8. P2: Processing State Does Not Explain What Needs Updating
 
@@ -561,7 +563,7 @@ The existing GUI smoke test loads the workbench, visits pages and panels, checks
 for QML warnings, and captures screenshots. It is useful for detecting loading
 failures, but it does not establish correct mouse-driven workflows.
 
-Source: [QmlUiTest.cpp, workbench smoke test](../src/mbstudio/tests/qmlui/QmlUiTest.cpp#L533).
+Source: [QmlUiTest.cpp, workbench smoke test](https://github.com/Sqhh99/MB-Studio/blob/v0.2.0/src/mbstudio/tests/qmlui/QmlUiTest.cpp#L533).
 
 Add focused regression coverage for the correctness findings and interaction
 tests for the new capabilities:

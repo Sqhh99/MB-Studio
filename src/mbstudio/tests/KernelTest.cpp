@@ -201,8 +201,8 @@ TEST(PluginManager, LoadsSharedLibraryPlugins) {
 
 TEST(Contributions, ValidatedAndAtomic) {
   ContributionRegistry registry;
-  WorkspaceContribution map{"map", "Map", "map", "view", "qrc:/Map.qml", "ui", 10, true};
-  WorkspaceContribution grid{"grid", "Grid", "terrain", "view", "qrc:/Grid.qml", "ui", 5, false};
+  WorkspaceContribution map{"map", "Map", "map", "view", "map", "ui", 10, true};
+  WorkspaceContribution grid{"grid", "Grid", "terrain", "view", "grid", "ui", 5, false};
   std::string error;
   EXPECT_TRUE(registry.addWorkspace(map, &error)) << error;
   EXPECT_TRUE(registry.addWorkspace(grid, &error)) << error;
@@ -214,12 +214,12 @@ TEST(Contributions, ValidatedAndAtomic) {
   // one invalid entry rejects the whole set
   ActionContribution good{"a.good", "Good", "tools", "cmd.good", "", "", "other", 1};
   ActionContribution bad{"a.bad", "", "tools", "cmd.bad", "", "", "other", 2};
-  WorkspaceContribution extra{"extra", "Extra", "", "", "qrc:/Extra.qml", "other", 1, true};
+  WorkspaceContribution extra{"extra", "Extra", "", "", "extra", "other", 1, true};
   EXPECT_FALSE(registry.addAll({extra}, {good, bad}, {}, &error));
   EXPECT_TRUE(registry.actions().empty());
   EXPECT_FALSE(registry.hasWorkspace("extra"));
 
-  PanelContribution panel{"p", "Panel", "middle", "qrc:/P.qml", "other", 1};
+  PanelContribution panel{"p", "Panel", "middle", "p", "other", 1};
   EXPECT_FALSE(registry.addPanel(panel, &error));
   panel.placement = "right";
   EXPECT_TRUE(registry.addPanel(panel, &error)) << error;

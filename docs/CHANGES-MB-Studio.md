@@ -3,6 +3,33 @@
 Changes of MB-Studio relative to upstream MB-System. The MB-System change log
 is in `ChangeLog.md`.
 
+## Unreleased
+
+- **New user interface.** The window was designed again and written anew with
+  Qt Widgets in C++ (plugin `qtui`); there is no QML and there are no `.ui`
+  files. The functions, project files and settings are the same.
+  - *Less to look at.* One quiet header in place of the menu bar, tool bar,
+    tool options bar and page headers. Panels appear when they have something
+    to show: the properties follow what is active or selected, jobs and log
+    stay closed (Ctrl+J) and report through the status bar. Controls of a
+    view float over it; the tabs show names and icons only.
+  - *Fewer steps.* The sidebar has the processing chain as a list that shows
+    what is done and marks the next step; one click opens its form, another
+    closes it. The command palette (Ctrl+Shift+P or the search field) also
+    finds survey lines, products and programs. Every tab can be closed,
+    products are shown and hidden with one click, and lists work from the
+    keyboard.
+  - *One look.* Dark and light theme from one set of colours, sizes and
+    controls, with icons from [Lucide](https://lucide.dev). The parameters of
+    a product are shown in the words of its form.
+  - Changed shortcuts: Ctrl+1/2/3 open the map, the history and the programs.
+    "Save the panel layout" is gone, the layout is always remembered.
+- **Smaller installation.** Qt Quick and the QML modules are not installed any
+  more; the installer removes those of older versions.
+- **Plugin ABI version 4.** Contributed workspaces and panels name a view
+  instead of a QML file; `api/WidgetView.h` is the interface for views of
+  other plugins. Plugins built for 0.3 must be rebuilt.
+
 ## 0.3.1
 
 - **MB-Studio starts again on Windows.** With the title bar drawn by
@@ -147,7 +174,7 @@ processing chain instead of a collection of separate pages.
   Simplified Chinese. It follows the Windows display language; the language
   button at the bottom of the sidebar changes it at run time (saved in the
   settings; `MBSTUDIO_LANG` overrides it). Translations are JSON catalogues in
-  `src/mbstudio/plugins/qmlui/i18n`, checked against the sources by
+  `src/mbstudio/plugins/qtui/i18n`, checked against the sources by
   `check_translations.py`.
 - **Program help.** Every program on the Programs page has a help page in
   English, Japanese and Simplified Chinese: synopsis, description, common

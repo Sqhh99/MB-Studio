@@ -9,7 +9,7 @@ it did.
 
 ## 1. Create a project
 
-**File → New project…** (Ctrl+N). Choose a name and the folder the project is
+**New project…** on the start page or in the menu (**File**, Ctrl+N). Choose a name and the folder the project is
 created in, and optionally a folder with survey data. The project folder
 contains:
 
@@ -28,23 +28,26 @@ with spaces, so the path from the project to the data must not contain spaces
 
 ## 2. Add the survey lines
 
-**Data → Add survey data…** (Ctrl+I), the **+** buttons of the project panel,
-or drag files or folders onto the window. Folders are searched recursively;
+**Data → Add survey data…** (Ctrl+I), the **+** button of *Survey lines* in
+the sidebar, or drag files or folders onto the window. Folders are searched recursively;
 MB-Studio identifies the MB-System format of each file and skips cache and
 product files. A background job then creates the `.inf`, `.fbt` and `.fnv`
 files (`mbdatalist -O`) and reads the statistics of every line. The lines
 appear on the **Map** as soon as their navigation is known.
 
-Select lines in the project panel or on the map (click; Ctrl+click adds,
+Select lines in the sidebar or on the map (click; Ctrl+click adds,
 Shift+click extends). Processing steps work on the selected lines, or on all
 lines when nothing is selected.
 
 ## 3. Process
 
-The tool bar and the **Process** menu open the processing panels on the right.
-Each panel shows the parameters, the exact commands it will run, the products
-it will write and warnings, and **Run** starts a background job (see the
-**Jobs** tab at the bottom: progress, cancel, run again, log).
+The steps of the **Workflow** list in the sidebar open their form on the right
+(so does the **Process** menu); a click on the open step closes it. The list
+shows what is done and marks the recommended next step. Each form has the
+parameters, the exact commands it will run, the products it will write and
+warnings, and **Run** starts a background job. The status bar shows running
+and failed jobs; the **Jobs** panel at the bottom (Ctrl+J) has progress,
+cancel, run again and the log.
 
 1. **Preprocess** — raw vendor formats (Kongsberg `.all` / `.kmall`, Reson
    `.s7k`, ...) are converted to the MB-System processing format
@@ -77,12 +80,12 @@ it waits for. Independent jobs run side by side.
 
 ## 4. Edit soundings
 
-Select survey lines and choose **Edit → Sounding editor** (Ctrl+Shift+E), or
-*Edit soundings* in the menu of a line. The editor shows the soundings of the
+Select survey lines and choose **Edit soundings** in the workflow
+(Ctrl+Shift+E), or in the menu of a line. The editor shows the soundings of the
 lines in 3D with the flags they have now (the automatic cleaning and earlier
 edits included) and, below, the beams of the current ping across the track.
 
-- The **tool options bar** has the tools: navigate (orbit with the left
+- The **tool bar** over the view has the tools: navigate (orbit with the left
   button, pan with the right one, zoom with the wheel; a click shows the ping
   of a sounding), rectangle, lasso, brush and point selection. Shift adds to
   the selection, Ctrl removes from it.
@@ -111,19 +114,19 @@ in the properties panel:
 - the value, count, standard deviation and interpolation state under the
   cursor.
 
-**Open in 3D** (Ctrl+T) shows the grid as a surface: orbit, pan and zoom with
+**3D** (Ctrl+T) shows the grid as a surface: orbit, pan and zoom with
 the mouse, top, front and side views, perspective or orthographic projection
-and the vertical exaggeration in the tool options bar. The measure and
+(tool bar of the view) and the vertical exaggeration (properties). The measure and
 profile tools take two points and show the distance, the height difference,
 the slope and the profile. Cells without data are holes, cells filled by
 interpolation are stippled.
 
-Several documents can be open at once. **View → Split** (Ctrl+\\) or the split
+Several documents can be open at once. **Window → Split** (Ctrl+\\) or the split
 button of the tab bar shows a document beside the others, for example a grid
 next to its 3D view or two grids side by side; each document keeps its own
 settings. The open documents and their views are saved with the project.
 
-**View → Processing history** lists every job with its commands, products and
+**History** (Ctrl+2) lists every job with its commands, products and
 log, so each result can be reproduced from the command line. **Run again**
 repeats a job as a new attempt with its own folder and products;
 **Change settings…** loads its parameters into its panel.
@@ -141,8 +144,8 @@ and what each product was made from:
 | product *pending* | made from current data, but its lines wait for processing | process, then make it again |
 | product *outdated* | its lines changed after it was made | **Make again** (product menu) |
 
-The properties panel of the project and the tool options bar show the
-recommended next step.
+The **Workflow** list in the sidebar marks the recommended next step; its tool
+tip says why.
 
 ## 7. Maps with GMT
 
@@ -162,13 +165,28 @@ can be made at the same time.
 
 ## 8. The workbench
 
-The window has the system title bar and, below it, an MB-Studio bar with the
-menus. Set `MBSTUDIO_CUSTOM_TITLEBAR=1` (or `ui/customTitleBar=true` in
+Everything can be reached from the keyboard: **Ctrl+Shift+P** (or the search
+field in the header) opens the command palette, which finds actions, survey
+lines, products and programs by a few letters. The same actions are in the
+menu at the left end of the header (F10).
+
+| Keys | |
+|------|--|
+| Ctrl+B, Ctrl+Alt+B, Ctrl+J | show or hide the sidebar, the properties, jobs and log |
+| Ctrl+1, Ctrl+2, Ctrl+3 | map, history, programs |
+| Ctrl+W, Ctrl+\\ | close the document, move it to the other side |
+
+The properties panel shows what is active or selected and disappears when
+there is nothing to show. Theme and language are in the settings menu at the
+right end of the header.
+
+The window has the system title bar and, below it, the header of MB-Studio.
+Set `MBSTUDIO_CUSTOM_TITLEBAR=1` (or `ui/customTitleBar=true` in
 `%APPDATA%\MB-Studio\mbstudio.ini`) to have MB-Studio draw the title bar
-itself, with the menus and the window buttons in one bar.
+itself, with the header and the window buttons in one bar.
 **Window** has workspace presets for the main tasks (Overview, Bathymetry
-editing, Modelling, Cartography, Delivery), and saves or resets your own
-layout of the panels.
+editing, Modelling, Cartography, Delivery) and resets the layout of the
+panels, which is remembered.
 
 ## Without the user interface
 

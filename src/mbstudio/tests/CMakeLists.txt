@@ -67,6 +67,6 @@ if(TARGET mbstudio_project_core)
   mb_set_test_environment(mbstudio_project_test)
 endif()
 
-if(TARGET mbstudio_qmlui_core)
-  add_subdirectory(qmlui)
+if(TARGET mbstudio_qtui_core)
+  add_subdirectory(qtui)
 endif()
