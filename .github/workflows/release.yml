@@ -50,6 +50,9 @@ jobs:
   build:
     name: Build and test
     needs: check
+    permissions:
+      contents: read
+      packages: write  # the vcpkg packages, see build.yml
     uses: ./.github/workflows/build.yml
     with:
       version: ${{ needs.check.outputs.version }}

@@ -3,7 +3,7 @@
 Changes of MB-Studio relative to upstream MB-System. The MB-System change log
 is in `ChangeLog.md`.
 
-## Unreleased
+## 0.4.0
 
 - **New user interface.** The window was designed again and written anew with
   Qt Widgets in C++ (plugin `qtui`); there is no QML and there are no `.ui`
@@ -29,6 +29,9 @@ is in `ChangeLog.md`.
 - **Plugin ABI version 4.** Contributed workspaces and panels name a view
   instead of a QML file; `api/WidgetView.h` is the interface for views of
   other plugins. Plugins built for 0.3 must be rebuilt.
+- **Faster builds on GitHub.** The Windows dependencies are kept in the
+  container registry, the compiler has a fixed version, and unchanged files are
+  not compiled again, see [building-windows.md](building-windows.md).
 
 ## 0.3.1
 

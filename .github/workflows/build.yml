@@ -1,7 +1,8 @@
 # MB-Studio continuous integration.
 #
-# Runs for every pull request (and on demand). The Windows job builds the
-# dependencies with vcpkg (MinGW-w64 triplet, binary cached), builds
+# Runs for every pull request and every change of master (and on demand). The
+# Windows job builds the dependencies with vcpkg (MinGW-w64 triplet; the
+# results are kept in the container registry of the repository), builds
 # MB-System, MB-Studio and all tests natively on Windows, runs the complete
 # test suite, creates the Inno Setup installer, installs it silently and
 # smoke-tests the installed application. The Linux job guards the upstream
@@ -10,6 +11,8 @@ name: Build
 
 on:
   pull_request:
+  push:
+    branches: [master]  # the compiler cache of master is the one new pull requests start from
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -30,12 +33,22 @@ env:
   # Keep in sync with "builtin-baseline" in vcpkg.json.
   VCPKG_COMMIT: e456309491fd875487bf02b8a0dca76c1b1b00cc
   VCPKG_TRIPLET: x64-mingw-mbstudio
+  # A new compiler means that all dependencies are built again (about an hour).
+  MINGW_RELEASE: 16.2.0-rt_v14-rev1
+  MINGW_SHA256: a3cfb25037981ea1cd2f4e5452fa45c700b20fffc311e5d78de90dedd142b73a
+  CCACHE_VERSION: 4.13.6
+  CCACHE_SHA256: 3d7cebb05850ad704e197b3f1d3f0f924ab6c9fdfc561578e146184fe9d89380
+  ORAS_VERSION: 1.3.2
+  ORAS_SHA256: c896f26245f11e6385d52010bb0a65a4e500e1f3244680a6556ed05462fa1c0d
 
 jobs:
   windows:
     name: Windows x64 (MinGW-w64, vcpkg, Qt 6)
     runs-on: windows-2022
     timeout-minutes: 350
+    permissions:
+      contents: read
+      packages: write  # the vcpkg packages in the container registry
     defaults:
       run:
         shell: pwsh
@@ -44,6 +57,11 @@ jobs:
       VCPKG_BINARY_CACHE: D:\vcpkg-cache
       VCPKG_BINARY_SOURCES: clear;files,D:\vcpkg-cache,readwrite
       VCPKG_DISABLE_METRICS: "1"
+      VCPKG_CACHE_IMAGE: ghcr.io/${{ github.repository }}/vcpkg-cache
+      TOOLS: D:\tools
+      CCACHE_DIR: D:\ccache
+      CCACHE_MAXSIZE: 400M
+      CCACHE_COMPILERCHECK: content
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -55,25 +73,40 @@ jobs:
           if (-not $version) { $version = (Get-Content VERSION -TotalCount 1).Trim() }
           "version=$version" >> $env:GITHUB_OUTPUT
           Write-Host "Building MB-Studio $version"
+          # what the vcpkg packages depend on
+          $inputs = "${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'vcpkg-overlays/**') }}".Substring(0, 16)
+          "VCPKG_CACHE_KEY=gcc$env:MINGW_RELEASE-$($env:VCPKG_COMMIT.Substring(0, 12))-$inputs" >> $env:GITHUB_ENV
 
-      - name: Install the MinGW-w64 toolchain (MSYS2)
-        id: msys2
-        uses: msys2/setup-msys2@v2
-        with:
-          msystem: MINGW64
-          update: true
-          install: >-
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-binutils
-            mingw-w64-x86_64-ninja
-
-      - name: Put the toolchain on PATH
+      # Fixed versions, checked by their hash: the vcpkg packages are only valid
+      # for the compiler they were built with, so a compiler that updates itself
+      # (as with MSYS2) means building all of them again.
+      - name: Install the tools (MinGW-w64 GCC, ccache, oras)
         run: |
-          $mingw = "${{ steps.msys2.outputs.msys2-location }}\mingw64\bin"
-          $mingw | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          & "$mingw\gcc.exe" --version
-          $gccVersion = (& "$mingw\gcc.exe" -dumpfullversion).Trim()
-          "GCC_VERSION=$gccVersion" >> $env:GITHUB_ENV
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $downloads = New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\downloads"
+          function Get-Tool($url, $sha256) {
+            $file = Join-Path $downloads ([IO.Path]::GetFileName($url))
+            Invoke-WebRequest $url -OutFile $file -MaximumRetryCount 5 -RetryIntervalSec 5
+            $actual = (Get-FileHash $file -Algorithm SHA256).Hash
+            if ($actual -ne $sha256) { throw "$url has the hash $actual instead of $sha256" }
+            $file
+          }
+          $gcc = Get-Tool "https://github.com/niXman/mingw-builds-binaries/releases/download/$env:MINGW_RELEASE/x86_64-$($env:MINGW_RELEASE.Replace('-rt', '-release-posix-seh-msvcrt-rt')).7z" $env:MINGW_SHA256
+          # without gdb and the programs and libraries that come with it: they
+          # would hide the Python of the runner and other tools
+          7z x $gcc "-o$env:TOOLS" -y -bso0 -bsp0 '-xr!python*' '-xr!libpython*' '-xr!gdb*' `
+            '-xr!libssl*' '-xr!libcrypto*' '-xr!tcl*' '-xr!tk*' '-x!mingw64\opt' '-x!mingw64\share'
+          if ($LASTEXITCODE -ne 0) { throw "the compiler cannot be unpacked" }
+          $ccache = Get-Tool "https://github.com/ccache/ccache/releases/download/v$env:CCACHE_VERSION/ccache-$env:CCACHE_VERSION-windows-x86_64.zip" $env:CCACHE_SHA256
+          7z e $ccache "-o$env:TOOLS\bin" -y -bso0 -bsp0 '*/ccache.exe'
+          if ($LASTEXITCODE -ne 0) { throw "ccache cannot be unpacked" }
+          $oras = Get-Tool "https://github.com/oras-project/oras/releases/download/v$env:ORAS_VERSION/oras_$($env:ORAS_VERSION)_windows_amd64.zip" $env:ORAS_SHA256
+          7z e $oras "-o$env:TOOLS\bin" -y -bso0 -bsp0 oras.exe
+          if ($LASTEXITCODE -ne 0) { throw "oras cannot be unpacked" }
+          "$env:TOOLS\bin", "$env:TOOLS\mingw64\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & "$env:TOOLS\mingw64\bin\gcc.exe" --version
+          & "$env:TOOLS\bin\ccache.exe" --version | Select-Object -First 1
 
       - name: Set up Python (test driver)
         uses: actions/setup-python@v5
@@ -87,23 +120,20 @@ jobs:
           if (-not $iscc) { throw "ISCC.exe not found" }
           "ISCC=$($iscc.FullName)" >> $env:GITHUB_ENV
 
-      # Restore and save explicitly: the cache must also be saved when a later
-      # step fails, so that dependencies built so far are not rebuilt.
-      - name: Restore the vcpkg binary cache
-        uses: actions/cache/restore@v4
-        with:
-          path: ${{ env.VCPKG_BINARY_CACHE }}
-          key: vcpkg-${{ env.VCPKG_TRIPLET }}-gcc${{ env.GCC_VERSION }}-${{ env.VCPKG_COMMIT }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'vcpkg-overlays/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            vcpkg-${{ env.VCPKG_TRIPLET }}-gcc${{ env.GCC_VERSION }}-${{ env.VCPKG_COMMIT }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'vcpkg-overlays/**') }}-
-            vcpkg-${{ env.VCPKG_TRIPLET }}-gcc${{ env.GCC_VERSION }}-${{ env.VCPKG_COMMIT }}-
-            vcpkg-${{ env.VCPKG_TRIPLET }}-gcc${{ env.GCC_VERSION }}-
+      - name: Restore the vcpkg packages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $env:GH_TOKEN | oras login ghcr.io --username ${{ github.actor }} --password-stdin
+          .github\scripts\vcpkg-cache.ps1 restore
 
       - name: Bootstrap vcpkg
         run: |
-          New-Item -ItemType Directory -Force $env:VCPKG_BINARY_CACHE | Out-Null
-          git clone --quiet https://github.com/microsoft/vcpkg.git $env:VCPKG_ROOT
-          git -C $env:VCPKG_ROOT checkout --quiet $env:VCPKG_COMMIT
+          # only the commit that is used, not the history
+          git init --quiet $env:VCPKG_ROOT
+          git -C $env:VCPKG_ROOT fetch --quiet --depth 1 https://github.com/microsoft/vcpkg.git $env:VCPKG_COMMIT
+          if ($LASTEXITCODE -ne 0) { throw "vcpkg cannot be fetched" }
+          git -C $env:VCPKG_ROOT checkout --quiet FETCH_HEAD
           & "$env:VCPKG_ROOT\bootstrap-vcpkg.bat" -disableMetrics
 
       - name: Configure (builds the vcpkg dependencies on a cache miss)
@@ -113,6 +143,7 @@ jobs:
             -DCMAKE_MAKE_PROGRAM="$((Get-Command ninja).Source)" `
             -DCMAKE_BUILD_TYPE=Release `
             -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ `
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache `
             -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
             -DVCPKG_TARGET_TRIPLET="$env:VCPKG_TRIPLET" `
             -DVCPKG_HOST_TRIPLET="$env:VCPKG_TRIPLET" `
@@ -120,15 +151,32 @@ jobs:
             -DMBSTUDIO_VERSION="${{ steps.version.outputs.version }}" `
             -DCMAKE_INSTALL_PREFIX="${{ github.workspace }}/stage"
 
-      - name: Save the vcpkg binary cache
+      - name: Save the vcpkg packages
         if: always() && steps.configure.outcome != 'skipped'
-        uses: actions/cache/save@v4
+        env:
+          VCPKG_INSTALLED: ${{ github.workspace }}\build\vcpkg_installed
+          VCPKG_COMPLETE: ${{ steps.configure.outcome == 'success' }}
+        run: .github\scripts\vcpkg-cache.ps1 save
+
+      - name: Restore the compiler cache
+        uses: actions/cache/restore@v4
         with:
-          path: ${{ env.VCPKG_BINARY_CACHE }}
-          key: vcpkg-${{ env.VCPKG_TRIPLET }}-gcc${{ env.GCC_VERSION }}-${{ env.VCPKG_COMMIT }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'vcpkg-overlays/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-windows-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ccache-windows-
 
       - name: Build
-        run: cmake --build build --parallel
+        run: |
+          ccache --zero-stats | Out-Null
+          cmake --build build --parallel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ccache --show-stats
+
+      - name: Save the compiler cache
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-windows-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Test (native Windows functional and platform tests)
         run: ctest --test-dir build --output-on-failure --timeout 900 --parallel 2
@@ -138,7 +186,9 @@ jobs:
 
       - name: Create the installer
         run: |
-          & $env:ISCC /Q `
+          # The best compression takes a minute longer: only for a release.
+          $compression = if ("${{ inputs.version }}") { "lzma2/max" } else { "lzma2/fast" }
+          & $env:ISCC /Q "/DCompression=$compression" `
             "/DAppVersion=${{ steps.version.outputs.version }}" `
             "/DStageDir=${{ github.workspace }}\stage" `
             "/DSourceDir=${{ github.workspace }}" `
@@ -333,13 +383,6 @@ jobs:
 
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DbuildGUIs=OFF -DbuildOpenCV=OFF -DbuildTRN=OFF
-
-      - name: Save the vcpkg binary cache
-        if: always() && steps.configure.outcome != 'skipped'
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ env.VCPKG_BINARY_CACHE }}
-          key: vcpkg-${{ env.VCPKG_TRIPLET }}-gcc${{ env.GCC_VERSION }}-${{ env.VCPKG_COMMIT }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'vcpkg-overlays/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Build
         run: cmake --build build --parallel

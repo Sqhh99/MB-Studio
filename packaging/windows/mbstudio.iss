@@ -5,11 +5,11 @@
 ; (see cmake/MBWindowsDeploy.cmake) into a single setup program.
 ;
 ; Build with:
-;   iscc /DAppVersion=0.3.1 /DStageDir=C:\path\to\stage /DSourceDir=C:\path\to\MB-Studio
+;   iscc /DAppVersion=0.4.0 /DStageDir=C:\path\to\stage /DSourceDir=C:\path\to\MB-Studio
 ;        /DOutputDir=C:\path\to\dist packaging\windows\mbstudio.iss
 
 #ifndef AppVersion
-  #define AppVersion "0.3.1"
+  #define AppVersion "0.4.0"
 #endif
 #ifndef StageDir
   #define StageDir "..\..\stage"
@@ -19,6 +19,9 @@
 #endif
 #ifndef OutputDir
   #define OutputDir "..\..\dist"
+#endif
+#ifndef Compression
+  #define Compression "lzma2/max"
 #endif
 
 #define AppName "MB-Studio"
@@ -44,7 +47,7 @@ OutputBaseFilename=MB-Studio-{#AppVersion}-windows-x64-setup
 SetupIconFile={#SourceDir}\packaging\windows\mbstudio.ico
 UninstallDisplayIcon={app}\bin\{#AppExe}
 UninstallDisplayName={#AppName} {#AppVersion}
-Compression=lzma2/max
+Compression={#Compression}
 SolidCompression=yes
 WizardStyle=modern
 ArchitecturesAllowed=x64compatible
