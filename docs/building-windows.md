@@ -12,7 +12,7 @@ steps on every pull request.
 
 | Tool | Notes |
 |---|---|
-| [MSYS2](https://www.msys2.org) MinGW-w64 toolchain | `pacman -S mingw-w64-x86_64-gcc mingw-w64-x86_64-binutils mingw-w64-x86_64-ninja`; only the compiler is used, put `C:\msys64\mingw64\bin` on `PATH` |
+| [MSYS2](https://www.msys2.org) MinGW-w64 toolchain | `pacman -S mingw-w64-x86_64-gcc mingw-w64-x86_64-binutils mingw-w64-x86_64-ninja`; only the compiler is used, put `C:\msys64\mingw64\bin` on `PATH`. CI uses the same GCC version from [MinGW-Builds](https://github.com/niXman/mingw-builds-binaries), see below |
 | [CMake](https://cmake.org) 3.22 or newer | |
 | [vcpkg](https://github.com/microsoft/vcpkg) | clone and run `bootstrap-vcpkg.bat`; the commit used by CI is the `builtin-baseline` in `vcpkg.json` |
 | [Python](https://www.python.org) 3 | runs the test suite |
@@ -84,6 +84,27 @@ stage\
   lib\mbstudio\plugins\    MB-Studio plugins (mbsystem, project, qtui)
   share\mbsystem, share\gmt, share\proj, share\gdal, share\doc
 ```
+
+## How CI stays fast
+
+A run takes minutes when the results of earlier runs can be used and more than
+an hour when all dependencies have to be built. The Build workflow keeps:
+
+- **The vcpkg packages** (Qt, GDAL, GMT, ...) as one package,
+  `mb-studio/vcpkg-cache`, in the container registry of the repository
+  (`.github/scripts/vcpkg-cache.ps1`). All branches share it and it does not
+  expire. They are built again when the compiler, the vcpkg commit, the triplet
+  or a port changes.
+- **The compiled files of MB-Studio** with [ccache](https://ccache.dev) in the
+  cache of GitHub Actions. New pull requests start from those of `master`.
+
+The compiler, ccache and oras (which talks to the registry) have fixed versions
+and SHA-256 hashes at the top of `build.yml`. To update the compiler, change
+`MINGW_RELEASE` and `MINGW_SHA256`; that run then builds all dependencies once.
+
+Only releases use the best compression for the installer, because it takes
+longer. A pull request from a fork cannot store vcpkg packages, and can use the
+stored ones only if the package `vcpkg-cache` is public.
 
 ## Releases
 

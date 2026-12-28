@@ -20,6 +20,9 @@
 #ifndef OutputDir
   #define OutputDir "..\..\dist"
 #endif
+#ifndef Compression
+  #define Compression "lzma2/max"
+#endif
 
 #define AppName "MB-Studio"
 #define AppPublisher "MB-Studio contributors"
@@ -44,7 +47,7 @@ OutputBaseFilename=MB-Studio-{#AppVersion}-windows-x64-setup
 SetupIconFile={#SourceDir}\packaging\windows\mbstudio.ico
 UninstallDisplayIcon={app}\bin\{#AppExe}
 UninstallDisplayName={#AppName} {#AppVersion}
-Compression=lzma2/max
+Compression={#Compression}
 SolidCompression=yes
 WizardStyle=modern
 ArchitecturesAllowed=x64compatible

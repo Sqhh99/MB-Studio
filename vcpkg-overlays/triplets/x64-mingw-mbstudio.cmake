@@ -7,7 +7,9 @@
 set(VCPKG_TARGET_ARCHITECTURE x64)
 set(VCPKG_CRT_LINKAGE dynamic)
 set(VCPKG_LIBRARY_LINKAGE dynamic)
-set(VCPKG_ENV_PASSTHROUGH PATH)
+# The compiler is found on PATH. "Untracked": another entry in PATH does not
+# make the packages in the binary cache invalid (vcpkg checks the compiler).
+set(VCPKG_ENV_PASSTHROUGH_UNTRACKED PATH)
 
 set(VCPKG_CMAKE_SYSTEM_NAME MinGW)
 set(VCPKG_POLICY_DLLS_WITHOUT_LIBS enabled)
